@@ -26,6 +26,32 @@ posix in a docker and drectly on macos) or `tools/build_steps_windows.sh` on win
 Then the shared object and header files are used to build the
 wheel via `tools/build_prepare_wheel.sh` and `pip build wheel`.
 
+An existing shared-library installation can be used instead of building
+OpenBLAS from source by setting `OPENBLAS_INSTALL_DIR`. The input tree is
+never modified. LIEF rewrites every exported symbol into the same
+`scipy_` namespace used by the source build, updates the shared-library
+identity, and regenerates the PE import library when building on Windows.
+The build installs LIEF 0.17.6 into its Python environment if it is not
+already available.
+
+For example, to prepare an LP64 wheel from `/opt/openblas`:
+
+```bash
+OPENBLAS_INSTALL_DIR=/opt/openblas \
+INTERFACE64=0 \
+python -m cibuildwheel
+```
+
+The wheel version is derived from the installed OpenBLAS version. The
+integer interface must match the wheel configuration; set `INTERFACE64=1`
+for an ILP64 install. If the install contains multiple OpenBLAS shared
+libraries, select one with
+`OPENBLAS_LIBRARY`; a relative path is interpreted from
+`OPENBLAS_INSTALL_DIR`. `OPENBLAS_IMPORT_LIBRARY_TOOL` can select
+`llvm-lib`, `lib.exe`, or `llvm-dlltool` for Windows import-library
+generation. Temporary transformation files default to the output
+directory and can be redirected with `OPENBLAS_PREPARE_WORK_DIR`.
+
 If the build is on the `main` branch, the wheels are uploaded to
 https://anaconda.org/scientific=python-nightly-wheels/scipy_openblas32 and
 https://anaconda.org/scientific=python-nightly-wheels/scipy_openblas64 via

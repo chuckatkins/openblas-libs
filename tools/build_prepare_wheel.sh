@@ -16,7 +16,7 @@ tar -C local/scipy_openblas64 --strip-components=2 -xf libs/openblas.tar.gz
 
 # do not package the static libs and symlinks, only take the shared object
 find local/scipy_openblas64/lib -maxdepth 1 -type l -delete
-rm local/scipy_openblas64/lib/*.a
+rm -f local/scipy_openblas64/lib/*.a
 # Check that the pyproject.toml and the pkgconfig versions agree.
 echo "============ scipy-openblas.pc ======================="
 cat ./local/scipy_openblas64/lib/pkgconfig/scipy-openblas*.pc
